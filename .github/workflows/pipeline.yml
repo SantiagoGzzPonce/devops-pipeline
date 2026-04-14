@@ -1,0 +1,30 @@
+name: CI-CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v3
+
+      - name: Construir imagen Docker
+        run: docker build -t app .
+
+      - name: Ejecutar contenedor
+        run: docker run -d -p 8080:80 app
+
+      - name: Verificar despliegue
+        run: |
+          sleep 2
+          curl -f http://localhost:8080 || exit 1
+          echo "✅ Despliegue exitoso"
+
+      - name: Mostrar contenedores activos
+        run: docker ps
